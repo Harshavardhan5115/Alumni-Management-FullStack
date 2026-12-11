@@ -184,9 +184,12 @@ jobs:
           arch: x86_64
           profile: pixel_6
           script: |
-            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            adb shell input keyevent 82 || true
+            adb install -r -g app/build/outputs/apk/debug/app-debug.apk
             appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
-            sleep 5
+            for i in $(seq 1 20); do curl -sf http://127.0.0.1:4723/status && break; sleep 1; done
+            adb shell am start -W -n com.simats.aluminimanagement/.MainActivity
+            sleep 2
             python appium_tests/run_appium_suite.py
 
       - name: Upload Appium JSON Results

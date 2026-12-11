@@ -21,23 +21,26 @@ def create_driver(app_path: str = "", no_reset: bool = True):
     options.app_package = APP_PACKAGE
     options.app_activity = MAIN_ACTIVITY
     options.no_reset = no_reset
+    options.auto_grant_permissions = True
+    options.app_wait_activity = "*"
+    options.uiautomator2_server_launch_timeout = 60000
     options.new_command_timeout = 120
     if app_path:
         options.app = app_path
     return webdriver.Remote(APPIUM_SERVER_URL, options=options)
 
 
-def wait_id(driver, res_id: str, timeout: int = 12):
+def wait_id(driver, res_id: str, timeout: int = 20):
     full_id = res_id if ":" in res_id else f"{APP_PACKAGE}:id/{res_id}"
     return WebDriverWait(driver, timeout).until(
         EC.presence_of_element_located((AppiumBy.ID, full_id))
     )
 
 
-def tap_id(driver, res_id: str, timeout: int = 12):
+def tap_id(driver, res_id: str, timeout: int = 20):
     full_id = res_id if ":" in res_id else f"{APP_PACKAGE}:id/{res_id}"
     try:
-        el = wait_id(driver, res_id, timeout=4)
+        el = wait_id(driver, res_id, timeout=8)
     except Exception:
         el = driver.find_element(
             AppiumBy.ANDROID_UIAUTOMATOR,
