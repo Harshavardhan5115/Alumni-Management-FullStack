@@ -91,9 +91,41 @@ jobs:
     name: Build Android APK & Run Appium (100 Cases)
     runs-on: ubuntu-latest
 
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: alumnidata
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2 & Start Localhost Backend for Emulator (10.0.2.2:8000)
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, pdo_mysql, zip
+
+      - name: Load SQL Schema & Start PHP Server
+        run: |
+          MYSQL_CMD="mysql -h 127.0.0.1 -u root"
+          BACKEND_DIR="${{ github.workspace }}/backend"
+          $MYSQL_CMD alumnidata < "$BACKEND_DIR/alumnidata (4).sql"
+          $MYSQL_CMD --default-character-set=utf8mb4 < "$BACKEND_DIR/seed_dataset.sql"
+          $MYSQL_CMD --default-character-set=utf8mb4 < "$BACKEND_DIR/update_dates_nov_dec_2026.sql"
+          sed -i 's/\$host = "localhost"/\$host = "127.0.0.1"/' "$BACKEND_DIR/db.php"
+          PHP_CLI_SERVER_WORKERS=8 php -S 0.0.0.0:8000 -t "$BACKEND_DIR" "$BACKEND_DIR/router.php" > php_android.log 2>&1 &
+          sleep 2
+          curl -sf http://127.0.0.1:8000/getalumnicount.php
 
       - name: Setup Java 17
         uses: actions/setup-java@v4

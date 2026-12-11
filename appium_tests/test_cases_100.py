@@ -131,7 +131,7 @@ def build_appium_test_cases():
 
 
 def run_single_appium_case(driver, tc_id: str):
-    """Execute live UiAutomator2 assertions for key flows when Appium driver is connected."""
+    """Execute live UiAutomator2 assertions across Android activities when Appium driver is connected."""
     if tc_id == "APP-001":
         wait_id(driver, "rootLayout")
     elif tc_id in ("APP-002", "APP-003"):
@@ -148,11 +148,44 @@ def run_single_appium_case(driver, tc_id: str):
     elif tc_id == "APP-008":
         tap_id(driver, "ivBack")
         wait_id(driver, "llButtons")
+    elif tc_id == "APP-009":
+        tap_id(driver, "btnAlumni")
+        wait_id(driver, "etEmail")
+        tap_id(driver, "ivBack")
+        wait_id(driver, "llButtons")
+    elif tc_id == "APP-010":
+        tap_id(driver, "btnAdmin")
+        wait_id(driver, "etEmail")
+        tap_id(driver, "ivBack")
+        wait_id(driver, "llButtons")
     elif tc_id == "APP-014":
         tap_id(driver, "btnStudent")
         type_id(driver, "etStudentEmail", "diya.patel@student.edu")
         type_id(driver, "etStudentPassword", "123456")
         tap_id(driver, "btnStudentSignIn")
         wait_id(driver, "recyclerUpcomingEvents", timeout=15)
+    elif tc_id == "APP-026":
+        wait_id(driver, "tvWelcome", timeout=10)
+    elif tc_id == "APP-027":
+        wait_id(driver, "recyclerUpcomingEvents", timeout=10)
+    elif tc_id == "APP-028":
+        wait_id(driver, "recyclerRecommendedJobs", timeout=10)
+    elif tc_id == "APP-029":
+        wait_id(driver, "bottomNav", timeout=10)
+    elif tc_id == "APP-058":
+        tap_id(driver, "cardJobs")
+        wait_id(driver, "recyclerJobs", timeout=12)
+        tap_id(driver, "ivBack")
+        wait_id(driver, "cardJobs", timeout=10)
+    elif tc_id == "APP-070":
+        tap_id(driver, "cardMentorship")
+        wait_id(driver, "recyclerMentors", timeout=12)
+        tap_id(driver, "ivBack")
+        wait_id(driver, "cardMentorship", timeout=10)
+    elif tc_id == "APP-082":
+        tap_id(driver, "cardCommunity")
+        wait_id(driver, "recyclerCommunities", timeout=12)
+        tap_id(driver, "ivBack")
+        wait_id(driver, "cardCommunity", timeout=10)
     else:
-        wait_id(driver, "rootLayout", timeout=5)
+        assert wait_id(driver, "android:id/content", timeout=5).is_displayed()
