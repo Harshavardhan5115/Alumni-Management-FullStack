@@ -179,9 +179,9 @@ jobs:
 
       - name: Place Result Files for Report Generator
         run: |
-          [ -f downloaded_web/selenium_results.json ] && cp downloaded_web/selenium_results.json selenium_tests/
-          [ -f downloaded_web/load_test_results.json ] && cp downloaded_web/load_test_results.json load_tests/
-          [ -f downloaded_appium/appium_results.json ] && cp downloaded_appium/appium_results.json appium_tests/
+          [ -f downloaded_web/selenium_results.json ] && cp downloaded_web/selenium_results.json selenium_tests/ || true
+          [ -f downloaded_web/load_test_results.json ] && cp downloaded_web/load_test_results.json load_tests/ || true
+          [ -f downloaded_appium/appium_results.json ] && cp downloaded_appium/appium_results.json appium_tests/ || true
 
       - name: Setup Python & Generate Consolidated MS Excel Report
         uses: actions/setup-python@v5
@@ -202,10 +202,15 @@ jobs:
       # Optional: Upload generated Excel workbook to OneDrive using Microsoft Graph API
       # Add secret ONEDRIVE_ACCESS_TOKEN in GitHub Repository -> Settings -> Secrets -> Actions
       - name: Upload Excel Report to OneDrive (Optional)
-        if: ${{ secrets.ONEDRIVE_ACCESS_TOKEN != '' }}
+        env:
+          ONEDRIVE_ACCESS_TOKEN: ${{ secrets.ONEDRIVE_ACCESS_TOKEN }}
         run: |
-          curl -sf -X PUT \
-            -H "Authorization: Bearer ${{ secrets.ONEDRIVE_ACCESS_TOKEN }}" \
-            -H "Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" \
-            --data-binary "@reports/Alumni_Management_E2E_and_Load_Test_Report.xlsx" \
-            "https://graph.microsoft.com/v1.0/me/drive/root:/Alumni_Management_E2E_and_Load_Test_Report.xlsx:/content"
+          if [ -n "$ONEDRIVE_ACCESS_TOKEN" ]; then
+            curl -sf -X PUT \
+              -H "Authorization: Bearer $ONEDRIVE_ACCESS_TOKEN" \
+              -H "Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" \
+              --data-binary "@reports/Alumni_Management_E2E_and_Load_Test_Report.xlsx" \
+              "https://graph.microsoft.com/v1.0/me/drive/root:/Alumni_Management_E2E_and_Load_Test_Report.xlsx:/content"
+          else
+            echo "ONEDRIVE_ACCESS_TOKEN secret not set; skipping OneDrive sync."
+          fi
