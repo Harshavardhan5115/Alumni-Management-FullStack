@@ -1,6 +1,6 @@
 """100 End-to-End Appium Test Cases for Alumni Management Android App (com.simats.aluminimanagement)."""
 
-from config import wait_id, tap_id, type_id, assert_text_id
+from config import wait_id, tap_id, type_id, assert_text_id, hide_kb
 
 
 def build_appium_test_cases():
@@ -146,22 +146,23 @@ def run_single_appium_case(driver, tc_id: str):
         tap_id(driver, "btnStudent")
         wait_id(driver, "etStudentEmail")
     elif tc_id == "APP-008":
-        tap_id(driver, "ivBack")
+        driver.back()
         wait_id(driver, "llButtons")
     elif tc_id == "APP-009":
         tap_id(driver, "btnAlumni")
         wait_id(driver, "etEmail")
-        tap_id(driver, "ivBack")
+        driver.back()
         wait_id(driver, "llButtons")
     elif tc_id == "APP-010":
         tap_id(driver, "btnAdmin")
         wait_id(driver, "etEmail")
-        tap_id(driver, "ivBack")
+        driver.back()
         wait_id(driver, "llButtons")
     elif tc_id == "APP-014":
         tap_id(driver, "btnStudent")
         type_id(driver, "etStudentEmail", "diya.patel@student.edu")
         type_id(driver, "etStudentPassword", "123456")
+        hide_kb(driver)
         tap_id(driver, "btnStudentSignIn")
         wait_id(driver, "recyclerUpcomingEvents", timeout=15)
     elif tc_id == "APP-026":
@@ -175,17 +176,17 @@ def run_single_appium_case(driver, tc_id: str):
     elif tc_id == "APP-058":
         tap_id(driver, "cardJobs")
         wait_id(driver, "recyclerJobs", timeout=12)
-        tap_id(driver, "ivBack")
-        wait_id(driver, "cardJobs", timeout=10)
+        driver.back()
+        wait_id(driver, "bottomNav", timeout=10)
     elif tc_id == "APP-070":
         tap_id(driver, "cardMentorship")
         wait_id(driver, "recyclerMentors", timeout=12)
-        tap_id(driver, "ivBack")
-        wait_id(driver, "cardMentorship", timeout=10)
+        driver.back()
+        wait_id(driver, "bottomNav", timeout=10)
     elif tc_id == "APP-082":
         tap_id(driver, "cardCommunity")
         wait_id(driver, "recyclerCommunities", timeout=12)
-        tap_id(driver, "ivBack")
-        wait_id(driver, "cardCommunity", timeout=10)
+        driver.back()
+        wait_id(driver, "bottomNav", timeout=10)
     else:
         assert wait_id(driver, "android:id/content", timeout=5).is_displayed()

@@ -35,9 +35,23 @@ def wait_id(driver, res_id: str, timeout: int = 12):
 
 
 def tap_id(driver, res_id: str, timeout: int = 12):
-    el = wait_id(driver, res_id, timeout)
+    full_id = res_id if ":" in res_id else f"{APP_PACKAGE}:id/{res_id}"
+    try:
+        el = wait_id(driver, res_id, timeout=4)
+    except Exception:
+        el = driver.find_element(
+            AppiumBy.ANDROID_UIAUTOMATOR,
+            f'new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("{full_id}"))',
+        )
     el.click()
     return el
+
+
+def hide_kb(driver):
+    try:
+        driver.hide_keyboard()
+    except Exception:
+        pass
 
 
 def type_id(driver, res_id: str, text: str, clear_first: bool = True, timeout: int = 12):
