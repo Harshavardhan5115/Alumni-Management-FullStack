@@ -1,5 +1,6 @@
 """100 End-to-End Appium Test Cases for Alumni Management Android App (com.simats.aluminimanagement)."""
 
+from appium.webdriver.common.appiumby import AppiumBy
 from config import wait_id, tap_id, type_id, assert_text_id, hide_kb
 
 
@@ -164,11 +165,24 @@ def run_single_appium_case(driver, tc_id: str):
         type_id(driver, "etStudentPassword", "123456")
         hide_kb(driver)
         tap_id(driver, "btnStudentSignIn")
-        wait_id(driver, "recyclerUpcomingEvents", timeout=15)
+        wait_id(driver, "tvWelcome", timeout=15)
     elif tc_id == "APP-026":
-        wait_id(driver, "tvWelcome", timeout=10)
+        try:
+            wait_id(driver, "tvWelcome", timeout=5)
+        except Exception:
+            driver.find_element(
+                AppiumBy.ANDROID_UIAUTOMATOR,
+                'new UiScrollable(new UiSelector().scrollable(true)).scrollToBeginning(5)',
+            )
+            wait_id(driver, "tvWelcome", timeout=8)
     elif tc_id == "APP-027":
-        wait_id(driver, "recyclerUpcomingEvents", timeout=10)
+        try:
+            wait_id(driver, "recyclerUpcomingEvents", timeout=5)
+        except Exception:
+            driver.find_element(
+                AppiumBy.ANDROID_UIAUTOMATOR,
+                'new UiScrollable(new UiSelector().scrollable(true)).scrollIntoView(new UiSelector().resourceId("com.simats.aluminimanagement:id/recyclerUpcomingEvents"))',
+            )
     elif tc_id == "APP-028":
         wait_id(driver, "recyclerRecommendedJobs", timeout=10)
     elif tc_id == "APP-029":
