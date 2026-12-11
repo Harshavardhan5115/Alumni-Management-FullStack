@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CampusPulse — Everything Happening in College</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Auth Gate (Student vs Faculty Login) -->
+  <section id="auth-screen" class="auth-screen hidden" aria-label="CampusPulse Login">
+    <div class="auth-card">
+      <div class="auth-header">
+        <div class="brand" style="padding:0;">
+          <div class="brand-logo" aria-hidden="true">CP</div>
+          <div class="brand-text">
+            <span class="brand-name">CampusPulse</span>
+            <span class="brand-sub">College Portal Sign In</span>
+          </div>
+        </div>
+        <button type="button" id="btn-auth-theme" class="btn btn-icon" aria-label="Toggle dark mode">☾</button>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Account role">
+        <button type="button" class="auth-tab is-active" data-auth-role="student" role="tab" aria-selected="true">
+          🎓 Student Login
+        </button>
+        <button type="button" class="auth-tab" data-auth-role="faculty" role="tab" aria-selected="false">
+          👨‍🏫 Faculty Login
+        </button>
+      </div>
+
+      <form id="login-form" class="form-grid" novalidate>
+        <div>
+          <label class="field-label" for="login-regno" id="login-reg-label">Student College Reg No</label>
+          <input
+            type="text"
+            id="login-regno"
+            class="input mono-input"
+            placeholder="e.g., 23CSE104"
+            autocomplete="off"
+            required
+          />
+          <div id="login-format-hint" class="field-hint">Format: Year + Dept + Roll (e.g. 23CSE104, 23ECE208)</div>
+        </div>
+
+        <div id="login-name-wrap" class="hidden">
+          <label class="field-label" for="login-name">Full Name (for new Reg No)</label>
+          <input type="text" id="login-name" class="input" placeholder="Enter your full name" />
+        </div>
+
+        <div id="login-error" class="auth-error hidden" role="alert"></div>
+
+        <button type="submit" class="btn btn-primary" id="login-submit-btn">Sign In as Student</button>
+      </form>
+
+      <div class="auth-demo">
+        <div class="field-label" style="margin-bottom:8px;">Quick Demo Accounts</div>
+        <div class="demo-chips" id="demo-chips">
+          <button type="button" class="pill-btn" data-demo-role="student" data-demo-reg="23CSE104">🎓 23CSE104 · Aarav</button>
+          <button type="button" class="pill-btn" data-demo-role="student" data-demo-reg="23ECE208">🎓 23ECE208 · Diya</button>
+          <button type="button" class="pill-btn" data-demo-role="faculty" data-demo-reg="FAC-CS-012">👨‍🏫 FAC-CS-012 · Dr. Nair</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="app-shell" class="app-shell">
+    <!-- Sidebar Navigation (Desktop) & Bottom Bar (Mobile) -->
+    <aside class="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">CP</div>
+        <div class="brand-text">
+          <span class="brand-name">CampusPulse</span>
+          <span class="brand-sub">Spring Semester Hub</span>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="primary-nav">
+        <button class="nav-item is-active" data-view="today" type="button">
+          <span class="nav-icon" aria-hidden="true">✦</span>
+          <span>Today on Campus</span>
+        </button>
+        <button class="nav-item" data-view="events" type="button">
+          <span class="nav-icon" aria-hidden="true">🎟</span>
+          <span>Events &amp; Fests</span>
+          <span class="nav-badge" id="badge-events">0</span>
+        </button>
+        <button class="nav-item" data-view="clubs" type="button">
+          <span class="nav-icon" aria-hidden="true">⚡</span>
+          <span>Clubs &amp; Societies</span>
+        </button>
+        <button class="nav-item" data-view="schedule" type="button">
+          <span class="nav-icon" aria-hidden="true">📅</span>
+          <span>Timetable &amp; Tasks</span>
+          <span class="nav-badge" id="badge-tasks">0</span>
+        </button>
+        <button class="nav-item" data-view="buzz" type="button">
+          <span class="nav-icon" aria-hidden="true">💬</span>
+          <span>Campus Buzz &amp; L&amp;F</span>
+        </button>
+        <button class="nav-item" data-view="account" type="button">
+          <span class="nav-icon" aria-hidden="true">💳</span>
+          <span>Account &amp; Fees</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="student-card">
+          <div class="avatar" id="sidebar-avatar">AR</div>
+          <div class="student-meta" style="min-width:0;flex:1;">
+            <div style="display:flex;align-items:center;gap:6px;">
+              <div class="student-name" id="sidebar-name" style="text-overflow:ellipsis;overflow:hidden;white-space:nowrap;">Aarav Rao</div>
+              <span class="badge badge-accent" id="sidebar-role-badge" style="font-size:0.65rem;padding:1px 6px;">Student</span>
+            </div>
+            <div class="student-dept" id="sidebar-meta">23CSE104 · Sem 6</div>
+          </div>
+        </div>
+        <button type="button" id="btn-logout" class="btn btn-sm" style="width:100%;margin-top:8px;">Switch Account / Sign Out</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="search-wrap">
+          <span class="search-icon" aria-hidden="true">⌕</span>
+          <input
+            type="search"
+            id="global-search"
+            class="search-input"
+            placeholder="Search events, clubs, notices..."
+            aria-label="Search campus"
+          />
+          <button type="button" id="clear-search" class="clear-search hidden" aria-label="Clear search">×</button>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="live-pill" title="Campus status">
+            <span class="pulse-dot"></span>
+            <span id="live-clock">Campus Live</span>
+          </div>
+          <button type="button" id="btn-open-post" class="btn btn-primary">
+            <span>+ Post Update</span>
+          </button>
+          <button type="button" id="btn-topbar-logout" class="btn btn-sm" title="Switch Student / Faculty account">
+            ⇄ Switch User
+          </button>
+          <button type="button" id="btn-theme" class="btn btn-icon" aria-label="Toggle dark mode" title="Toggle dark/light theme">
+            <span id="theme-icon">☾</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Search Results Banner (shown when searching) -->
+      <section id="search-results-panel" class="search-results hidden" aria-live="polite"></section>
+
+      <!-- Active View Container -->
+      <main id="view-root" class="view-root" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- Modal Container -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modal-title" class="modal-title">Modal</h2>
+        <button type="button" id="modal-close" class="btn btn-icon" aria-label="Close modal">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

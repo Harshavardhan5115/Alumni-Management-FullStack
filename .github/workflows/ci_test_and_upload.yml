@@ -1,0 +1,211 @@
+name: AlumniConnect CI - Build APK, E2E & Load Tests, Excel Report
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-selenium-and-load-test:
+    name: Selenium (100 Cases) & 100-VU Load Test
+    runs-on: ubuntu-latest
+
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+          MYSQL_DATABASE: alumnidata
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="mysqladmin ping -h 127.0.0.1 --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.2 with MySQLi
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mysqli, pdo_mysql, zip
+
+      - name: Setup Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Python Test Dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install selenium openpyxl Appium-Python-Client
+
+      - name: Load SQL Schema, Seed Dataset & Nov/Dec 2026 Dates
+        run: |
+          MYSQL_CMD="mysql -h 127.0.0.1 -u root"
+          BACKEND_DIR="${{ github.workspace }}/backend"
+          if [ ! -d "$BACKEND_DIR" ]; then
+            echo "backend/ directory not found in repo; copy Alumni_Project_Backend to backend/ before pushing."
+            exit 1
+          fi
+          $MYSQL_CMD alumnidata < "$BACKEND_DIR/alumnidata (4).sql"
+          $MYSQL_CMD --default-character-set=utf8mb4 < "$BACKEND_DIR/seed_dataset.sql"
+          $MYSQL_CMD --default-character-set=utf8mb4 < "$BACKEND_DIR/update_dates_nov_dec_2026.sql"
+          # Ensure db.php connects via TCP 127.0.0.1 on Linux CI
+          sed -i 's/\$host = "localhost"/\$host = "127.0.0.1"/' "$BACKEND_DIR/db.php"
+
+      - name: Start Multi-Worker PHP Backend & Web Portal Server
+        run: |
+          PHP_CLI_SERVER_WORKERS=16 php -S 0.0.0.0:8000 \
+            -t "${{ github.workspace }}/backend" \
+            "${{ github.workspace }}/backend/router.php" > php_server.log 2>&1 &
+          sleep 3
+          curl -sf http://127.0.0.1:8000/getalumnicount.php
+
+      - name: Run 100-Case Selenium Web E2E Suite
+        run: python selenium_tests/run_selenium_suite.py
+
+      - name: Run 100-Virtual-User 60s Baseline Load Test
+        run: python load_tests/run_baseline_load_test.py
+
+      - name: Upload Selenium & Load Test JSON Artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: web-test-results
+          path: |
+            selenium_tests/selenium_results.json
+            load_tests/load_test_results.json
+            php_server.log
+
+  android-apk-and-appium:
+    name: Build Android APK & Run Appium (100 Cases)
+    runs-on: macos-14
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Cache Gradle Packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles('**/*.gradle*', '**/gradle-wrapper.properties') }}
+
+      - name: Build Android Debug APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload Compiled Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AlumniConnect-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Setup Node.js & Appium UiAutomator2
+        run: |
+          npm install -g appium
+          appium driver install uiautomator2
+
+      - name: Setup Python for Appium Suite
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Appium Python Client
+        run: pip install Appium-Python-Client selenium openpyxl
+
+      - name: Run Appium 100-Case E2E Suite on Android Emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: arm64
+          profile: pixel_6
+          script: |
+            adb install -r app/build/outputs/apk/debug/app-debug.apk
+            appium --address 127.0.0.1 --port 4723 > appium.log 2>&1 &
+            sleep 5
+            python appium_tests/run_appium_suite.py
+
+      - name: Upload Appium JSON Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: appium-test-results
+          path: appium_tests/appium_results.json
+
+  excel-report-and-sync:
+    name: Generate & Upload Excel Report
+    needs: [ web-selenium-and-load-test, android-apk-and-appium ]
+    if: always()
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Download Web & Load Results
+        uses: actions/download-artifact@v4
+        with:
+          name: web-test-results
+          path: downloaded_web
+        continue-on-error: true
+
+      - name: Download Appium Results
+        uses: actions/download-artifact@v4
+        with:
+          name: appium-test-results
+          path: downloaded_appium
+        continue-on-error: true
+
+      - name: Place Result Files for Report Generator
+        run: |
+          [ -f downloaded_web/selenium_results.json ] && cp downloaded_web/selenium_results.json selenium_tests/
+          [ -f downloaded_web/load_test_results.json ] && cp downloaded_web/load_test_results.json load_tests/
+          [ -f downloaded_appium/appium_results.json ] && cp downloaded_appium/appium_results.json appium_tests/
+
+      - name: Setup Python & Generate Consolidated MS Excel Report
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate XLSX Workbook
+        run: |
+          pip install openpyxl
+          python reports/generate_excel_report.py
+
+      - name: Upload Excel Test Report Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Alumni_Management_Excel_Report
+          path: reports/Alumni_Management_E2E_and_Load_Test_Report.xlsx
+
+      # Optional: Upload generated Excel workbook to OneDrive using Microsoft Graph API
+      # Add secret ONEDRIVE_ACCESS_TOKEN in GitHub Repository -> Settings -> Secrets -> Actions
+      - name: Upload Excel Report to OneDrive (Optional)
+        if: ${{ secrets.ONEDRIVE_ACCESS_TOKEN != '' }}
+        run: |
+          curl -sf -X PUT \
+            -H "Authorization: Bearer ${{ secrets.ONEDRIVE_ACCESS_TOKEN }}" \
+            -H "Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" \
+            --data-binary "@reports/Alumni_Management_E2E_and_Load_Test_Report.xlsx" \
+            "https://graph.microsoft.com/v1.0/me/drive/root:/Alumni_Management_E2E_and_Load_Test_Report.xlsx:/content"

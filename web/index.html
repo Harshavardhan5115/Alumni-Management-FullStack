@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlumniConnect — Alumni Management System</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Authentication Gate -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-top">
+        <div class="brand">
+          <div class="brand-logo" aria-hidden="true">AC</div>
+          <div>
+            <div class="brand-title">AlumniConnect</div>
+            <div class="brand-sub">SIMATS Alumni Management · Localhost</div>
+          </div>
+        </div>
+        <button type="button" id="btn-auth-theme" class="btn btn-icon" title="Toggle theme">☾</button>
+      </div>
+
+      <div class="auth-mode-switch">
+        <button type="button" class="mode-btn is-active" data-auth-mode="login">Sign In</button>
+        <button type="button" class="mode-btn" data-auth-mode="register">Create Account</button>
+      </div>
+
+      <div class="role-tabs" role="tablist" aria-label="Account Role">
+        <button type="button" class="role-tab is-active" data-role="student">🎓 Student</button>
+        <button type="button" class="role-tab" data-role="alumni">🏛 Alumni</button>
+        <button type="button" class="role-tab" data-role="admin">🛡 Admin</button>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="form-stack">
+        <div class="field">
+          <label for="login-email">Email Address</label>
+          <input type="email" id="login-email" required placeholder="e.g. diya.patel@student.edu" />
+        </div>
+        <div class="field">
+          <label for="login-password">Password</label>
+          <input type="password" id="login-password" required placeholder="Enter password" />
+        </div>
+        <div id="auth-error" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-login-submit">Sign In as Student</button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="form-stack hidden">
+        <div class="form-row-2" id="reg-roll-wrap">
+          <div class="field">
+            <label for="reg-roll">Roll Number</label>
+            <input type="text" id="reg-roll" placeholder="e.g. 24CSE099" />
+          </div>
+          <div class="field">
+            <label for="reg-name">Full Name</label>
+            <input type="text" id="reg-name" required placeholder="Full name" />
+          </div>
+        </div>
+        <div class="form-row-2">
+          <div class="field">
+            <label for="reg-email">Email</label>
+            <input type="email" id="reg-email" required placeholder="name@university.edu" />
+          </div>
+          <div class="field">
+            <label for="reg-phone">Phone</label>
+            <input type="text" id="reg-phone" required placeholder="9876543210" />
+          </div>
+        </div>
+        <div class="form-row-2" id="reg-academic-wrap">
+          <div class="field">
+            <label for="reg-dept">Department</label>
+            <input type="text" id="reg-dept" placeholder="CSE / ECE / IT" />
+          </div>
+          <div class="field">
+            <label for="reg-year" id="reg-year-label">Batch / Year</label>
+            <input type="text" id="reg-year" placeholder="2027 / 3rd Year" />
+          </div>
+        </div>
+        <div class="field hidden" id="reg-degree-wrap">
+          <label for="reg-degree">Degree</label>
+          <input type="text" id="reg-degree" placeholder="e.g. B.Tech CSE" />
+        </div>
+        <div class="field">
+          <label for="reg-password">Password</label>
+          <input type="password" id="reg-password" required placeholder="Create password" />
+        </div>
+        <div id="reg-error" class="alert-error hidden"></div>
+        <button type="submit" class="btn btn-primary btn-block" id="btn-register-submit">Register Account</button>
+      </form>
+
+      <div class="demo-box">
+        <div class="demo-title">One-Click Demo Accounts (Live MySQL)</div>
+        <div class="demo-chips">
+          <button type="button" class="chip-btn" data-demo-role="student" data-demo-email="diya.patel@student.edu" data-demo-pass="123456">
+            🎓 Student · Diya Patel (23CSE104)
+          </button>
+          <button type="button" class="chip-btn" data-demo-role="alumni" data-demo-email="aarav.sharma@alumni.edu" data-demo-pass="123456">
+            🏛 Alumni · Aarav Sharma (Google)
+          </button>
+          <button type="button" class="chip-btn" data-demo-role="admin" data-demo-email="admin@alumni.edu" data-demo-pass="admin123">
+            🛡 Admin · Dr. Meera Krishnan
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main App Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">AC</div>
+        <div>
+          <div class="brand-title">AlumniConnect</div>
+          <div class="brand-sub">MySQL + PHP Localhost</div>
+        </div>
+      </div>
+
+      <nav class="nav-list" id="nav-list">
+        <button class="nav-item is-active" data-view="dashboard" type="button">
+          <span class="nav-ico">◈</span><span>Dashboard</span>
+        </button>
+        <button class="nav-item" data-view="directory" type="button">
+          <span class="nav-ico">👥</span><span>Alumni Directory</span>
+        </button>
+        <button class="nav-item" data-view="events" type="button">
+          <span class="nav-ico">🎟</span><span>Events</span>
+          <span class="nav-badge" id="badge-events">0</span>
+        </button>
+        <button class="nav-item" data-view="jobs" type="button">
+          <span class="nav-ico">💼</span><span>Jobs &amp; Referrals</span>
+          <span class="nav-badge" id="badge-jobs">0</span>
+        </button>
+        <button class="nav-item" data-view="mentorship" type="button">
+          <span class="nav-ico">🤝</span><span>Mentorship</span>
+        </button>
+        <button class="nav-item" data-view="communities" type="button">
+          <span class="nav-ico">💬</span><span>Communities</span>
+        </button>
+        <button class="nav-item" data-view="funds" type="button">
+          <span class="nav-ico">💛</span><span>Funds &amp; Giving</span>
+        </button>
+        <button class="nav-item" data-view="announcements" type="button">
+          <span class="nav-ico">📣</span><span>Announcements</span>
+        </button>
+        <button class="nav-item" data-view="dataset" type="button">
+          <span class="nav-ico">🗄</span><span>Dataset &amp; API</span>
+        </button>
+        <button class="nav-item hidden" data-view="students" id="nav-students" type="button">
+          <span class="nav-ico">🎓</span><span>Students List</span>
+        </button>
+        <button class="nav-item" data-view="profile" id="nav-profile" type="button">
+          <span class="nav-ico">⚙</span><span>My Profile</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <div class="avatar" id="sidebar-avatar">DP</div>
+          <div class="user-meta">
+            <div class="user-name" id="sidebar-name">User</div>
+            <div class="user-sub">
+              <span class="role-badge" id="sidebar-role">student</span>
+              <span id="sidebar-roll"></span>
+            </div>
+          </div>
+        </div>
+        <button type="button" id="btn-download-apk" class="btn btn-primary btn-sm btn-block">📱 Download Android APK</button>
+        <a id="btn-download-excel" href="/download_report.php" download="Alumni_Management_E2E_and_Load_Test_Report.xlsx" class="btn btn-outline btn-sm btn-block" style="text-decoration:none;">📊 Test Results (.xlsx)</a>
+        <button type="button" id="btn-logout" class="btn btn-outline btn-sm btn-block">⇄ Switch User / Sign Out</button>
+      </div>
+    </aside>
+
+    <div class="main-col">
+      <header class="topbar">
+        <div class="search-box">
+          <span class="search-ico">⌕</span>
+          <input type="search" id="global-search" placeholder="Filter current view by name, company, title..." />
+        </div>
+        <div class="topbar-right">
+          <span class="live-status"><span class="pulse"></span> Localhost API Connected</span>
+          <button type="button" id="btn-refresh" class="btn btn-outline btn-sm">↻ Refresh</button>
+          <button type="button" id="btn-theme" class="btn btn-icon" title="Toggle dark mode">☾</button>
+        </div>
+      </header>
+
+      <main id="view-root" class="view-root"></main>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-title">Modal</h3>
+        <button type="button" id="modal-close" class="btn btn-icon">×</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

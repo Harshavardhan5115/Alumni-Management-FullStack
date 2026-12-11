@@ -1,0 +1,222 @@
+{
+  "virtual_users": 100,
+  "duration_seconds": 60.05,
+  "total_requests": 106717,
+  "successful_requests": 106717,
+  "failed_requests": 0,
+  "error_rate_pct": 0.0,
+  "rps": 1777.03,
+  "avg_ms": 56.23,
+  "min_ms": 2.38,
+  "max_ms": 603.03,
+  "p50_ms": 50.63,
+  "p95_ms": 93.49,
+  "p99_ms": 162.34,
+  "endpoint_stats": [
+    {
+      "endpoint": "/get_available_mentors.php",
+      "requests": 8072,
+      "success": 8072,
+      "failed": 0,
+      "rps": 134.41,
+      "avg_ms": 55.43,
+      "min_ms": 9.4,
+      "max_ms": 587.82,
+      "p95_ms": 91.28
+    },
+    {
+      "endpoint": "/getalumnicount.php",
+      "requests": 8230,
+      "success": 8230,
+      "failed": 0,
+      "rps": 137.04,
+      "avg_ms": 54.2,
+      "min_ms": 8.26,
+      "max_ms": 594.82,
+      "p95_ms": 89.29
+    },
+    {
+      "endpoint": "/geteventscount.php",
+      "requests": 8249,
+      "success": 8249,
+      "failed": 0,
+      "rps": 137.36,
+      "avg_ms": 69.28,
+      "min_ms": 11.67,
+      "max_ms": 597.59,
+      "p95_ms": 122.24
+    },
+    {
+      "endpoint": "/getjobscount.php",
+      "requests": 8093,
+      "success": 8093,
+      "failed": 0,
+      "rps": 134.76,
+      "avg_ms": 54.51,
+      "min_ms": 2.91,
+      "max_ms": 559.73,
+      "p95_ms": 88.91
+    },
+    {
+      "endpoint": "/getrecentactivity.php",
+      "requests": 8198,
+      "success": 8198,
+      "failed": 0,
+      "rps": 136.51,
+      "avg_ms": 57.63,
+      "min_ms": 10.66,
+      "max_ms": 561.66,
+      "p95_ms": 94.32
+    },
+    {
+      "endpoint": "/getstudentcount.php",
+      "requests": 8204,
+      "success": 8204,
+      "failed": 0,
+      "rps": 136.61,
+      "avg_ms": 54.67,
+      "min_ms": 2.38,
+      "max_ms": 603.03,
+      "p95_ms": 89.36
+    },
+    {
+      "endpoint": "/login.php",
+      "requests": 8296,
+      "success": 8296,
+      "failed": 0,
+      "rps": 138.14,
+      "avg_ms": 55.4,
+      "min_ms": 12.44,
+      "max_ms": 573.82,
+      "p95_ms": 90.7
+    },
+    {
+      "endpoint": "/view_alumni_directory.php",
+      "requests": 8300,
+      "success": 8300,
+      "failed": 0,
+      "rps": 138.21,
+      "avg_ms": 54.89,
+      "min_ms": 5.17,
+      "max_ms": 557.7,
+      "p95_ms": 91.52
+    },
+    {
+      "endpoint": "/view_communities.php",
+      "requests": 8254,
+      "success": 8254,
+      "failed": 0,
+      "rps": 137.44,
+      "avg_ms": 55.04,
+      "min_ms": 7.25,
+      "max_ms": 589.42,
+      "p95_ms": 89.62
+    },
+    {
+      "endpoint": "/viewannouncement.php",
+      "requests": 8109,
+      "success": 8109,
+      "failed": 0,
+      "rps": 135.03,
+      "avg_ms": 55.24,
+      "min_ms": 5.56,
+      "max_ms": 581.43,
+      "p95_ms": 90.19
+    },
+    {
+      "endpoint": "/viewevents.php",
+      "requests": 8184,
+      "success": 8184,
+      "failed": 0,
+      "rps": 136.28,
+      "avg_ms": 54.98,
+      "min_ms": 10.75,
+      "max_ms": 580.04,
+      "p95_ms": 90.48
+    },
+    {
+      "endpoint": "/viewfund.php",
+      "requests": 8177,
+      "success": 8177,
+      "failed": 0,
+      "rps": 136.16,
+      "avg_ms": 55.15,
+      "min_ms": 10.05,
+      "max_ms": 555.28,
+      "p95_ms": 90.95
+    },
+    {
+      "endpoint": "/viewjobs.php",
+      "requests": 8351,
+      "success": 8351,
+      "failed": 0,
+      "rps": 139.06,
+      "avg_ms": 54.53,
+      "min_ms": 12.04,
+      "max_ms": 576.89,
+      "p95_ms": 89.5
+    }
+  ],
+  "timeline": [
+    {
+      "window": "0-10s",
+      "requests": 22376,
+      "success": 22376,
+      "failed": 0,
+      "rps": 2237.6,
+      "avg_ms": 44.52,
+      "min_ms": 7.25,
+      "max_ms": 426.0
+    },
+    {
+      "window": "10-20s",
+      "requests": 15829,
+      "success": 15829,
+      "failed": 0,
+      "rps": 1582.9,
+      "avg_ms": 63.14,
+      "min_ms": 2.38,
+      "max_ms": 603.03
+    },
+    {
+      "window": "20-30s",
+      "requests": 17540,
+      "success": 17540,
+      "failed": 0,
+      "rps": 1754.0,
+      "avg_ms": 57.0,
+      "min_ms": 25.3,
+      "max_ms": 342.77
+    },
+    {
+      "window": "30-40s",
+      "requests": 17503,
+      "success": 17503,
+      "failed": 0,
+      "rps": 1750.3,
+      "avg_ms": 57.17,
+      "min_ms": 28.23,
+      "max_ms": 285.87
+    },
+    {
+      "window": "40-50s",
+      "requests": 15904,
+      "success": 15904,
+      "failed": 0,
+      "rps": 1590.4,
+      "avg_ms": 62.79,
+      "min_ms": 20.66,
+      "max_ms": 525.55
+    },
+    {
+      "window": "50-60s",
+      "requests": 17565,
+      "success": 17565,
+      "failed": 0,
+      "rps": 1756.5,
+      "avg_ms": 57.28,
+      "min_ms": 14.26,
+      "max_ms": 227.9
+    }
+  ]
+}
