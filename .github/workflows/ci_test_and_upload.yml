@@ -74,16 +74,20 @@ jobs:
       - name: Run 100-Case Selenium Web E2E Suite
         run: python selenium_tests/run_selenium_suite.py
 
+      - name: Run Backend Vulnerability & Security Scan
+        run: python security_tests/scan_backend_vulnerabilities.py
+
       - name: Run 100-Virtual-User 60s Baseline Load Test
         run: python load_tests/run_baseline_load_test.py
 
-      - name: Upload Selenium & Load Test JSON Artifacts
+      - name: Upload Selenium, Security & Load JSON Artifacts
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: web-test-results
           path: |
             selenium_tests/selenium_results.json
+            security_tests/backend_vulnerabilities_results.json
             load_tests/load_test_results.json
             php_server.log
 
@@ -226,24 +230,43 @@ jobs:
       - name: Place Result Files for Report Generator
         run: |
           [ -f downloaded_web/selenium_results.json ] && cp downloaded_web/selenium_results.json selenium_tests/ || true
+          [ -f downloaded_web/backend_vulnerabilities_results.json ] && cp downloaded_web/backend_vulnerabilities_results.json security_tests/ || true
           [ -f downloaded_web/load_test_results.json ] && cp downloaded_web/load_test_results.json load_tests/ || true
           [ -f downloaded_appium/appium_results.json ] && cp downloaded_appium/appium_results.json appium_tests/ || true
 
-      - name: Setup Python & Generate Consolidated MS Excel Report
+      - name: Setup Python & Generate Consolidated MS Excel Reports
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
-      - name: Generate XLSX Workbook
+      - name: Generate 4 Excel Workbooks
         run: |
           pip install openpyxl
           python reports/generate_excel_report.py
 
-      - name: Upload Excel Test Report Artifact
+      - name: Upload appium-mobile-e2e-report
         uses: actions/upload-artifact@v4
         with:
-          name: Alumni_Management_Excel_Report
-          path: reports/Alumni_Management_E2E_and_Load_Test_Report.xlsx
+          name: appium-mobile-e2e-report
+          path: reports/appium-mobile-e2e-report.xlsx
+
+      - name: Upload backend-vulnerabilities-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-vulnerabilities-report
+          path: reports/backend-vulnerabilities-report.xlsx
+
+      - name: Upload alumniconnect-full-ci-dashboard
+        uses: actions/upload-artifact@v4
+        with:
+          name: alumniconnect-full-ci-dashboard
+          path: reports/alumniconnect-full-ci-dashboard.xlsx
+
+      - name: Upload selenium-e2e-report
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-e2e-report
+          path: reports/selenium-e2e-report.xlsx
 
       # Optional: Upload generated Excel workbook to OneDrive using Microsoft Graph API
       # Add secret ONEDRIVE_ACCESS_TOKEN in GitHub Repository -> Settings -> Secrets -> Actions
@@ -255,8 +278,8 @@ jobs:
             curl -sf -X PUT \
               -H "Authorization: Bearer $ONEDRIVE_ACCESS_TOKEN" \
               -H "Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" \
-              --data-binary "@reports/Alumni_Management_E2E_and_Load_Test_Report.xlsx" \
-              "https://graph.microsoft.com/v1.0/me/drive/root:/Alumni_Management_E2E_and_Load_Test_Report.xlsx:/content"
+              --data-binary "@reports/alumniconnect-full-ci-dashboard.xlsx" \
+              "https://graph.microsoft.com/v1.0/me/drive/root:/alumniconnect-full-ci-dashboard.xlsx:/content"
           else
             echo "ONEDRIVE_ACCESS_TOKEN secret not set; skipping OneDrive sync."
           fi

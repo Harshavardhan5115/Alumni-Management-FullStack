@@ -171,10 +171,10 @@ def run_single_appium_case(driver, tc_id: str):
             wait_id(driver, "tvWelcome", timeout=3)
         except Exception:
             try:
-                driver.execute_script(
-                    "mobile: flingGesture",
-                    {"left": 100, "top": 300, "width": 800, "height": 1200, "direction": "up", "speed": 2500},
-                )
+                size = driver.get_window_size()
+                w, h = size["width"], size["height"]
+                driver.swipe(w // 2, int(h * 0.25), w // 2, int(h * 0.85), 400)
+                driver.swipe(w // 2, int(h * 0.25), w // 2, int(h * 0.85), 400)
             except Exception:
                 pass
             wait_id(driver, "tvWelcome", timeout=10)
