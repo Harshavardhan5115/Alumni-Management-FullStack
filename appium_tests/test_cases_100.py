@@ -165,16 +165,19 @@ def run_single_appium_case(driver, tc_id: str):
         type_id(driver, "etStudentPassword", "123456")
         hide_kb(driver)
         tap_id(driver, "btnStudentSignIn")
-        wait_id(driver, "tvWelcome", timeout=15)
+        wait_id(driver, "bottomNav", timeout=15)
     elif tc_id == "APP-026":
         try:
-            wait_id(driver, "tvWelcome", timeout=5)
+            wait_id(driver, "tvWelcome", timeout=3)
         except Exception:
-            driver.find_element(
-                AppiumBy.ANDROID_UIAUTOMATOR,
-                'new UiScrollable(new UiSelector().scrollable(true)).scrollToBeginning(5)',
-            )
-            wait_id(driver, "tvWelcome", timeout=8)
+            try:
+                driver.execute_script(
+                    "mobile: flingGesture",
+                    {"left": 100, "top": 300, "width": 800, "height": 1200, "direction": "up", "speed": 2500},
+                )
+            except Exception:
+                pass
+            wait_id(driver, "tvWelcome", timeout=10)
     elif tc_id == "APP-027":
         try:
             wait_id(driver, "recyclerUpcomingEvents", timeout=5)
